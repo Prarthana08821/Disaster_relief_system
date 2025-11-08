@@ -1,0 +1,20 @@
+{% extends 'donor/base.html' %}
+{% block content %}
+<div class="card text-center">
+  <h2 class="text-2xl font-bold mb-4 text-blue-700">Create Donor Account</h2>
+  {% for message in messages %}
+    <p class="text-red-500">{{ message }}</p>
+  {% endfor %}
+  <form method="POST">
+    {% csrf_token %}
+    <input type="text" name="username" placeholder="Username" class="border p-2 w-full mb-3 rounded" required>
+    <input type="email" name="email" placeholder="Email" class="border p-2 w-full mb-3 rounded" required>
+    <input type="password" name="password" placeholder="Password" class="border p-2 w-full mb-3 rounded" required>
+    <input type="password" name="confirm" placeholder="Confirm Password" class="border p-2 w-full mb-3 rounded" required>
+    <button type="submit" class="btn w-full">Register</button>
+  </form>
+  <p class="mt-3 text-gray-600">Already have an account?
+    <a href="{% url 'donor_login' %}" class="text-blue-600 underline">Login</a>
+  </p>
+</div>
+{% endblock %}

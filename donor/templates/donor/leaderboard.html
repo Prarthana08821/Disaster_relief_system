@@ -1,0 +1,56 @@
+{% extends 'donor/base.html' %}
+{% block content %}
+
+<!-- 🌟 Modern Top Donors Page -->
+<div class="min-h-screen bg-gradient-to-br from-purple-100 via-pink-100 to-indigo-100 flex items-center justify-center py-12 px-4">
+  <div class="w-full max-w-4xl bg-white/70 backdrop-blur-lg rounded-3xl shadow-2xl border border-purple-200 p-8 transition-transform duration-300 hover:scale-[1.01]">
+
+    <!-- Header -->
+    <h2 class="text-4xl font-extrabold text-purple-700 mb-8 text-center tracking-tight drop-shadow-md">
+      🏆 Top Donors of the Month
+    </h2>
+
+    <!-- Table -->
+    <div class="overflow-hidden rounded-2xl border border-purple-200 shadow-lg">
+      <table class="min-w-full text-center">
+        <thead class="bg-gradient-to-r from-purple-400 to-pink-400 text-white uppercase text-sm">
+          <tr>
+            <th class="py-3 px-4">Rank</th>
+            <th class="py-3 px-4">Donor</th>
+            <th class="py-3 px-4">Total Donated</th>
+          </tr>
+        </thead>
+
+        <tbody class="bg-white text-gray-700">
+          {% for donor in top_donors %}
+          <tr class="border-b border-gray-200 hover:bg-purple-50 transition duration-200 ease-in-out transform hover:scale-[1.01]">
+            <td class="py-3 px-4 font-bold text-purple-700 text-lg">
+              {% if forloop.counter == 1 %} 🥇
+              {% elif forloop.counter == 2 %} 🥈
+              {% elif forloop.counter == 3 %} 🥉
+              {% else %} #{{ forloop.counter }}
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 font-semibold">{{ donor.user__username }}</td>
+            <td class="py-3 px-4 text-green-600 font-semibold text-lg">₹{{ donor.total }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-gray-500 py-6 italic">No donors yet 😇</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Back Button -->
+    <div class="text-center mt-8">
+      <a href="{% url 'donor_dashboard' %}" 
+         class="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-indigo-600 hover:to-purple-600 text-white font-semibold px-6 py-3 rounded-full shadow-lg transition duration-300 transform hover:scale-105">
+        ⬅ Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

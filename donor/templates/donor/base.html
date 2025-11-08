@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Disaster Relief Portal{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <!-- Optional Icons -->
+  <script src="https://unpkg.com/feather-icons"></script>
+
+  <!-- Custom Animations -->
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="bg-gradient-to-br from-gray-50 via-blue-50 to-gray-100 min-h-screen text-gray-800 flex flex-col">
+  <!-- Navbar -->
+  <nav class="bg-white shadow-md py-4 px-8 flex justify-between items-center border-b border-gray-200">
+    <a href="{% url 'donor_dashboard' %}" class="text-2xl font-extrabold text-blue-700 tracking-tight">
+      🌍 ReliefConnect
+    </a>
+    <div class="space-x-6">
+      <a href="{% url 'donor_dashboard' %}" class="hover:text-blue-600 font-medium">Dashboard</a>
+      <a href="{% url 'make_donation' %}" class="hover:text-blue-600 font-medium">Donate</a>
+      <a href="{% url 'donation_history' %}" class="hover:text-blue-600 font-medium">History</a>
+      <a href="{% url 'donation_analytics' %}" class="hover:text-blue-600 font-medium">Analytics</a>
+      <a href="{% url 'logout' %}" class="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition-all">Logout</a>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="flex-grow p-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white py-4 text-center text-gray-500 border-t mt-8 text-sm">
+    © 2025 Disaster Relief System — Built with 💙 to help communities
+  </footer>
+
+  <script>feather.replace()</script>
+</body>
+</html>

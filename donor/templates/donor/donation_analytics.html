@@ -1,0 +1,98 @@
+{% extends 'donor/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="min-h-screen bg-gradient-to-br from-indigo-100 to-blue-200 py-10 px-4">
+  <div class="max-w-5xl mx-auto bg-white shadow-2xl rounded-2xl p-8">
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+      <h2 class="text-3xl font-extrabold text-blue-700 mb-4 sm:mb-0">Donation Analytics 📊</h2>
+      <a href="{% url 'donor_dashboard' %}"
+         class="bg-blue-600 hover:bg-blue-700 text-white py-2 px-5 rounded-lg shadow-md font-semibold transition duration-300">
+         Back to Dashboard
+      </a>
+    </div>
+
+    {% if donations %}
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 text-center">
+      <div class="bg-blue-500 text-white rounded-xl p-5 shadow-lg">
+        <h3 class="text-lg font-semibold">Total Donations</h3>
+        <p class="text-3xl font-bold mt-2">{{ total_donations }}</p>
+      </div>
+
+      <div class="bg-green-500 text-white rounded-xl p-5 shadow-lg">
+        <h3 class="text-lg font-semibold">Total Amount Donated</h3>
+        <p class="text-3xl font-bold mt-2">₹{{ total_amount }}</p>
+      </div>
+
+      <div class="bg-purple-500 text-white rounded-xl p-5 shadow-lg">
+        <h3 class="text-lg font-semibold">Recent Donation</h3>
+        {% if recent_donation %}
+          <p class="text-lg mt-2">{{ recent_donation.category }} — ₹{{ recent_donation.amount }}</p>
+        {% else %}
+          <p class="text-lg mt-2 text-gray-200">No donations yet 😇</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="bg-white border rounded-2xl shadow-md p-6">
+      <canvas id="donationChart" class="w-full h-64"></canvas>
+    </div>
+
+    <!-- Safe JSON data for JavaScript -->
+    {{ category_data|json_script:"category-data" }}
+
+    {% else %}
+    <p class="text-center text-gray-700">No donations available for analysis yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Safely load JSON data from Django
+  const categoryData = JSON.parse(document.getElementById('category-data').textContent);
+
+  // Extract labels and totals
+  const labels = categoryData.map(item => item.category);
+  const totals = categoryData.map(item => item.total);
+
+  const ctx = document.getElementById('donationChart').getContext('2d');
+
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Donations by Category',
+        data: totals,
+        backgroundColor: [
+          '#3b82f6', '#10b981', '#f59e0b',
+          '#8b5cf6', '#ef4444', '#06b6d4', '#84cc16'
+        ],
+        borderWidth: 2,
+        borderColor: 'white',
+        hoverOffset: 15
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color: '#333',
+            font: { family: 'Poppins', size: 14 }
+          }
+        }
+      },
+      animation: {
+        animateScale: true,
+        animateRotate: true
+      }
+    }
+  });
+</script>
+
+{% endblock %}

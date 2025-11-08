@@ -1,0 +1,73 @@
+{% extends 'donor/base.html' %}
+{% load static %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-100 via-blue-50 to-blue-200 py-10">
+  <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-blue-100 p-10 w-full max-w-lg transform transition-all duration-500 hover:scale-[1.02] hover:shadow-blue-200/50">
+    
+    <!-- Title -->
+    <h2 class="text-4xl font-extrabold mb-6 text-center text-blue-700 tracking-tight">
+      💝 Make a Donation
+    </h2>
+
+    <!-- Messages -->
+    {% if messages %}
+      {% for message in messages %}
+        <p class="text-green-600 text-center mb-3 font-medium">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Donation Form -->
+    <form method="POST" class="space-y-5">
+      {% csrf_token %}
+
+      <!-- Amount -->
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2">Donation Amount (₹)</label>
+        <input type="number" name="amount" step="0.01" placeholder="Enter amount"
+               class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-300 focus:border-blue-500 transition-all outline-none"
+               required>
+      </div>
+
+      <!-- Category -->
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2">Category</label>
+        <select name="category"
+                class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-300 focus:border-blue-500 transition-all outline-none"
+                required>
+          <option value="">Select a category</option>
+          <option value="Food">🍛 Food</option>
+          <option value="Clothes">👕 Clothes</option>
+          <option value="Medical">💊 Medical</option>
+          <option value="Shelter">🏠 Shelter</option>
+          <option value="Education">📚 Education</option>
+          <option value="Other">💡 Other</option>
+        </select>
+      </div>
+
+      <!-- Message -->
+      <div>
+        <label class="block text-gray-700 font-semibold mb-2">Message (Optional)</label>
+        <textarea name="message" placeholder="Share a kind note or dedication..."
+                  class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-blue-300 focus:border-blue-500 transition-all outline-none"
+                  rows="3"></textarea>
+      </div>
+
+      <!-- Submit Button -->
+      <button type="submit"
+              class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold py-3 rounded-xl shadow-md transition duration-300">
+        Donate Now 💖
+      </button>
+    </form>
+
+    <!-- Back to Dashboard -->
+    <div class="text-center mt-6">
+      <a href="{% url 'donor_dashboard' %}"
+         class="text-blue-700 font-semibold hover:underline hover:text-indigo-700 transition">
+        ← Back to Dashboard
+      </a>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends 'donor/base.html' %}
+{% load static %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-pink-100 via-yellow-100 to-blue-100 py-10 px-4">
+  <div class="max-w-6xl mx-auto bg-white rounded-3xl shadow-2xl p-8 border-4 border-pink-200">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+      <h2 class="text-3xl font-extrabold text-pink-600 mb-4 sm:mb-0">
+        🎀 Hi {{ user.username }}!
+      </h2>
+      <a href="{% url 'make_donation' %}"
+         class="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transition transform hover:scale-105">
+        💖 Make a Donation
+      </a>
+    </div>
+
+    <!-- Motivational Quote -->
+    <div id="quoteBox"
+         class="bg-yellow-100 border-2 border-yellow-300 text-yellow-800 text-center text-lg font-medium rounded-2xl py-3 mb-8 shadow-md">
+      🌟 Loading your inspiration...
+    </div>
+
+    {% if donations %}
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8 text-center">
+      <div class="bg-gradient-to-r from-pink-300 to-pink-500 text-white rounded-3xl shadow-lg p-6 hover:scale-105 transition">
+        <h3 class="text-lg font-semibold">Total Donations</h3>
+        <p class="text-4xl font-bold mt-2">{{ donations|length }}</p>
+      </div>
+      <div class="bg-gradient-to-r from-green-300 to-emerald-500 text-white rounded-3xl shadow-lg p-6 hover:scale-105 transition">
+        <h3 class="text-lg font-semibold">Total Amount</h3>
+        <p class="text-4xl font-bold mt-2">₹{{ total_amount }}</p>
+      </div>
+      <div class="bg-gradient-to-r from-blue-300 to-indigo-500 text-white rounded-3xl shadow-lg p-6 hover:scale-105 transition">
+        <h3 class="text-lg font-semibold">Badge</h3>
+        <p class="text-2xl font-semibold mt-2">
+          {% if total_amount > 5000 %}
+            🌟 Super Donor
+          {% elif total_amount > 2000 %}
+            💎 Kind Soul
+          {% elif total_amount > 500 %}
+            🎗️ Helper
+          {% else %}
+            😊 Beginner
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="bg-gray-100 rounded-2xl p-6 mb-8 shadow-inner">
+      <h4 class="text-xl font-semibold text-gray-700 mb-3 text-center">🎯 Donation Progress</h4>
+      <div class="relative w-full bg-gray-300 rounded-full h-6 overflow-hidden">
+        <div id="progressBar"
+             class="absolute top-0 left-0 h-6 bg-gradient-to-r from-pink-400 to-green-400 rounded-full transition-all duration-1000 ease-out"
+             style="width: 0%;">
+        </div>
+      </div>
+      <p id="progressText" class="text-gray-600 mt-3 text-center text-sm">Loading progress...</p>
+    </div>
+
+    <!-- Leaderboard Link -->
+    <div class="flex justify-center mt-8 space-x-4">
+      <a href="{% url 'leaderboard' %}"
+         class="bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-indigo-600 hover:to-purple-700 text-white px-6 py-2 rounded-full shadow-md transform hover:scale-105 transition">
+        🏆 View Leaderboard
+      </a>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-10">
+      <p class="text-gray-700 text-lg mb-4">You haven’t made any donations yet 😇</p>
+      <a href="{% url 'make_donation' %}"
+         class="bg-gradient-to-r from-pink-500 to-rose-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold py-2 px-6 rounded-full shadow-md transition transform hover:scale-105">
+        💖 Donate Now
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Store dynamic data safely -->
+<div id="donationData" 
+     data-total="{{ total_amount|default:0 }}" 
+     data-goal="10000"
+     data-has-message="{% if messages %}true{% else %}false{% endif %}">
+</div>
+
+<!-- ✅ Fixed Script Section -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // 🎯 Get values safely from data attributes
+  const donationData = document.getElementById("donationData");
+  const goal = parseInt(donationData.getAttribute("data-goal")) || 0;
+  const donated = parseInt(donationData.getAttribute("data-total")) || 0;
+  const percent = goal > 0 ? Math.min((donated / goal) * 100, 100) : 0;
+
+  // 🟢 Progress Bar Update
+  const bar = document.getElementById("progressBar");
+  const text = document.getElementById("progressText");
+  if (bar && text) {
+    bar.style.width = percent + "%";
+    text.textContent = `Raised ₹${donated} of ₹${goal} (${percent.toFixed(1)}%)`;
+  }
+
+  // 💬 Random Motivational Quote
+  const quotes = [
+    "Small acts of kindness make big changes 🌍",
+    "You’re doing something magical 💫",
+    "Every rupee counts toward hope 💕",
+    "Because giving feels good 😇",
+    "Kindness is your superpower 🦸"
+  ];
+  const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+  const quoteBox = document.getElementById("quoteBox");
+  if (quoteBox) quoteBox.innerText = randomQuote;
+
+  // 🎉 Confetti Celebration (only runs after donation)
+  const hasMessage = donationData.getAttribute("data-has-message") === "true";
+  if (hasMessage) {
+    setTimeout(() => {
+      const colors = ['#FF69B4', '#FFD700', '#ADFF2F', '#87CEFA'];
+      for (let i = 0; i < 80; i++) {
+        const confetti = document.createElement('div');
+        confetti.style.position = 'fixed';
+        confetti.style.width = '10px';
+        confetti.style.height = '10px';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-10px';
+        confetti.style.borderRadius = '50%';
+        confetti.style.opacity = '0.9';
+        confetti.style.transition = 'top 2.5s ease, opacity 2.5s';
+        document.body.appendChild(confetti);
+        setTimeout(() => { confetti.style.top = '100vh'; confetti.style.opacity = '0'; }, 100);
+        setTimeout(() => confetti.remove(), 2500);
+      }
+    }, 300);
+  }
+});
+</script>
+{% endblock %}
